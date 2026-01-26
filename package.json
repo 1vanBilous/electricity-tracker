@@ -1,0 +1,15 @@
+{
+  "name": "electricity-tracker",
+  "packageManager": "yarn@4.12.0",
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.159",
+    "@types/node": "^25.0.6",
+    "serverless": "^4.30.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.969.0",
+    "@aws-sdk/lib-dynamodb": "^3.969.0",
+    "grammy": "^1.39.2"
+  }
+}

@@ -1,0 +1,103 @@
+service: electricity-tracker
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs24.x
+  region: us-east-1
+  architecture: arm64
+  stage: ${opt:stage, 'dev'}
+  logRetentionInDays: 1
+
+  environment:
+    DEVICES_TABLE_NAME: !Ref DevicesTable
+    ENCRYPTION_KEY: ${env:ENCRYPTION_KEY, ''} # Set manually in AWS Console
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:Query
+            - dynamodb:Scan
+          Resource:
+            - !GetAtt DevicesTable.Arn
+            - !Sub "${DevicesTable.Arn}/index/*"
+
+  apiGateway:
+    apiKeys:
+      - name: ${self:service}-${self:provider.stage}-api-key
+
+    usagePlan:
+      throttle:
+        rateLimit: 5     # req/sec
+        burstLimit: 10
+      quota:
+        limit: 100000
+        period: MONTH
+
+functions:
+  heartbeat:
+    handler: src/heartbeat-handler.handler
+    name: ${self:service}-heartbeat-handler
+    events:
+      - http:
+          path: heartbeat
+          method: post
+          private: true
+          cors: true
+
+  outage-check-cron:
+    handler: src/outage-check-cron-handler.handler
+    name: ${self:service}-outage-check-cron-handler
+    events:
+      - eventBridge:
+          schedule: rate(3 minutes)
+
+resources:
+  Resources:
+    DevicesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-devices
+        BillingMode: PROVISIONED
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        AttributeDefinitions:
+          - AttributeName: deviceId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: deviceId
+            KeyType: HASH
+        SSESpecification:
+          SSEEnabled: true
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: false
+
+    StateChangesTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-state-changes
+        BillingMode: PROVISIONED
+        ProvisionedThroughput:
+          ReadCapacityUnits: 1
+          WriteCapacityUnits: 1
+        AttributeDefinitions:
+          - AttributeName: deviceId
+            AttributeType: S
+          - AttributeName: createdAt
+            AttributeType: N
+        KeySchema:
+          - AttributeName: deviceId
+            KeyType: HASH
+          - AttributeName: createdAt
+            KeyType: RANGE
+        SSESpecification:
+          SSEEnabled: true
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: false
