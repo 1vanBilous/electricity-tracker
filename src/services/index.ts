@@ -1,1 +1,1 @@
-export { notifyElectricityOn, notifyElectricityOff } from './telegram';
+export { notifyElectricityOn, notifyElectricityOff, notifyDailyStats } from './telegram';

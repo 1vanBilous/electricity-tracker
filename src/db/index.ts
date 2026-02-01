@@ -7,3 +7,4 @@ export {
   turnDeviceOn,
   tryTurnDeviceOff,
 } from './device-repository';
+export { logStateChange, getElectricityStats } from './state-change-repository';

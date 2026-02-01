@@ -10,6 +10,18 @@ export interface DeviceRecord {
   tgChatId?: string;
 }
 
+export interface StateChangeRecord {
+  deviceId: string;
+  createdAt: number;
+  state: DeviceState;
+}
+
+export interface ElectricityStats {
+  hoursOn: number;
+  hoursOff: number;
+  isComplete: boolean; // true if we have data covering the entire requested period
+}
+
 export interface HeartbeatRequest {
   deviceId: string;
   tgBotToken: string;

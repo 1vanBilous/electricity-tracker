@@ -11,6 +11,7 @@ provider:
 
   environment:
     DEVICES_TABLE_NAME: !Ref DevicesTable
+    STATE_CHANGES_TABLE_NAME: !Ref StateChangesTable
     ENCRYPTION_KEY: ${env:ENCRYPTION_KEY, ''} # Set manually in AWS Console
 
   iam:
@@ -27,6 +28,8 @@ provider:
           Resource:
             - !GetAtt DevicesTable.Arn
             - !Sub "${DevicesTable.Arn}/index/*"
+            - !GetAtt StateChangesTable.Arn
+            - !Sub "${StateChangesTable.Arn}/index/*"
 
   apiGateway:
     apiKeys:
@@ -57,6 +60,13 @@ functions:
     events:
       - eventBridge:
           schedule: rate(3 minutes)
+
+  electricity-stats-cron:
+    handler: src/electricity-stats-cron-handler.handler
+    name: ${self:service}-electricity-stats-cron-handler
+    events:
+      - eventBridge:
+          schedule: cron(0 0 * * ? *)
 
 resources:
   Resources:

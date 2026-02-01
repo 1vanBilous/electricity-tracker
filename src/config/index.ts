@@ -1,5 +1,6 @@
 export const config = {
   devicesTableName: process.env.DEVICES_TABLE_NAME ?? 'electricity-tracker-devices',
+  stateChangesTableName: process.env.STATE_CHANGES_TABLE_NAME ?? 'electricity-tracker-state-changes',
   encryptionKey: process.env.ENCRYPTION_KEY,
 } as const;
 
